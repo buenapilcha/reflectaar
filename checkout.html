@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estado del pedido — GANTEL</title>
+<style>
+  :root{
+    --bg:#060606;
+    --bg-elev:#0c0c0c;
+    --text:#ffffff;
+    --text-secondary:#9e9e98;
+    --border:#2c2c29;
+    --border-soft:#1e1e1c;
+    --yellow:#ffe000;
+    --green:#25D366;
+    --nube-blue:#1d63ed;
+    --nube-blue-hover:#1552cc;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;}
+  html,body{background:var(--bg);color:var(--text);overflow-x:hidden;}
+  a{color:inherit;}
+  button{font-family:inherit;}
+  img{max-width:100%;display:block;}
+
+  .checkout-shell{max-width:540px;margin:0 auto;padding:18px 14px 44px;}
+  @media (min-width:640px){
+    .checkout-shell{padding:24px 20px 56px;}
+  }
+
+  .logo-wrap{display:flex;justify-content:center;padding:6px 0 20px;}
+  .logo-wrap img{height:36px;width:auto;object-fit:contain;}
+
+  .summary-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    width:100%;background:none;border:none;color:var(--text);cursor:pointer;
+    padding:14px 0;border-top:1px solid var(--border-soft);border-bottom:1px solid var(--border-soft);
+  }
+  .summary-left{display:flex;align-items:center;gap:10px;min-width:0;}
+  .circle-chevron{
+    width:24px;height:24px;border-radius:50%;border:1.25px solid #8a8a84;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .circle-chevron svg{transition:transform .22s ease;}
+  .summary-bar.open .circle-chevron svg{transform:rotate(180deg);}
+  .summary-title{font-size:12px;letter-spacing:.45px;text-transform:uppercase;font-weight:500;color:#e6e6e2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .summary-total{font-size:19px;font-weight:700;color:#fff;white-space:nowrap;letter-spacing:-.2px;}
+
+  .expand-panel{
+    display:none;background:var(--bg-elev);border:1px solid var(--border);
+    border-radius:8px;padding:14px;margin-top:10px;
+  }
+  .expand-panel.open{display:block;animation:fadeIn .2s ease;}
+
+  .items-list{display:flex;flex-direction:column;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--border-soft);margin-bottom:11px;}
+  .item-row{display:flex;align-items:center;gap:11px;}
+  .item-thumb-wrap{position:relative;width:44px;height:44px;background:#161614;border:1px solid var(--border);border-radius:6px;flex-shrink:0;overflow:hidden;}
+  .item-thumb-wrap img{width:100%;height:100%;object-fit:cover;}
+  .item-badge{position:absolute;top:-5px;right:-5px;background:#fff;color:#000;font-size:9px;font-weight:800;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+  .item-name{flex-grow:1;min-width:0;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .item-price{font-size:12px;font-weight:700;flex-shrink:0;}
+
+  .cost-breakdown{display:flex;flex-direction:column;gap:7px;}
+  .cost-row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text-secondary);}
+  .cost-row.total-row{font-size:13.5px;font-weight:700;color:var(--text);}
+
+  .order-code{font-size:13.5px;color:#8e8e88;padding:15px 0 12px;}
+
+  .box{
+    background:var(--bg-elev);border:1px solid var(--border);border-radius:6px;
+    padding:16px 15px;margin-bottom:12px;
+  }
+  .status-row{display:flex;align-items:center;gap:14px;}
+  .status-icon{
+    width:24px;height:24px;border-radius:50%;border:1.4px solid #b5b5ae;
+    color:#d8d8d2;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .status-text{font-size:14px;font-weight:400;color:#e6e6e2;line-height:1.35;}
+
+  .pedido-btn{
+    display:flex;align-items:center;gap:14px;width:100%;background:none;border:none;
+    color:#fff;text-align:left;cursor:pointer;
+  }
+  .pedido-thumb-wrap{
+    width:46px;height:46px;border-radius:8px;background:#161614;
+    border:1px solid var(--border-soft);flex-shrink:0;overflow:hidden;
+  }
+  .pedido-thumb-wrap img{width:100%;height:100%;object-fit:cover;}
+  .pedido-title{font-size:14.5px;font-weight:700;color:#fff;line-height:1.25;}
+  .pedido-link{font-size:13.5px;color:var(--yellow);text-decoration:underline;text-underline-offset:3px;margin-top:2px;display:inline-block;}
+
+  .info-block{display:flex;align-items:flex-start;gap:14px;padding:16px 2px;border-bottom:1px solid var(--border-soft);}
+  .info-block:last-of-type{border-bottom:none;}
+  .info-icon{width:20px;height:20px;color:#d8d8d2;flex-shrink:0;margin-top:2px;}
+  .info-heading{font-size:14.5px;font-weight:500;color:#f0f0ec;margin-bottom:4px;line-height:1.3;}
+  .info-sub{font-size:13px;color:#9b9b95;line-height:1.45;}
+  .meta-label{font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#9b9b95;margin-top:11px;margin-bottom:3px;}
+  .meta-value{font-size:13.5px;color:#e6e6e2;line-height:1.5;word-break:break-word;}
+
+  .btn-volver-nube{
+    display:block;width:100%;text-align:center;text-decoration:none;
+    background:var(--nube-blue);color:#fff;border:none;border-radius:8px;
+    padding:15px;font-size:14.5px;font-weight:700;margin-top:20px;
+    box-shadow:0 4px 14px rgba(29,99,237,.22);transition:background .15s ease,transform .1s ease;
+  }
+  .btn-volver-nube:hover{background:var(--nube-blue-hover);}
+  .btn-volver-nube:active{transform:scale(.99);}
+
+  @keyframes fadeIn{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</head>
+<body>
+
+<main class="checkout-shell">
+  <div class="logo-wrap">
+    <a href="index.html"><img src="logo1.png" alt="GANTEL"></a>
+  </div>
+
+  <button type="button" class="summary-bar" id="summaryToggle" onclick="toggleDetalle()">
+    <span class="summary-left">
+      <span class="circle-chevron">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </span>
+      <span class="summary-title">VER DETALLES DE MI COMPRA</span>
+    </span>
+    <span class="summary-total" id="totalTop">$0,00</span>
+  </button>
+
+  <div class="expand-panel" id="detailPanel">
+    <div class="items-list" id="detailItems"></div>
+    <div class="cost-breakdown">
+      <div class="cost-row"><span>Subtotal</span><span id="detailSubtotal">$0,00</span></div>
+      <div class="cost-row"><span>Envío</span><span style="color:var(--green);font-weight:600;">Gratis</span></div>
+      <div class="cost-row" id="detailCuotasRow" style="display:none;"><span>Cuotas</span><span id="detailCuotas">-</span></div>
+      <div class="cost-row total-row"><span>Total</span><span id="detailTotal">$0,00</span></div>
+    </div>
+  </div>
+
+  <div class="order-code" id="orderCode">Orden: #000000</div>
+
+  <div class="box">
+    <div class="status-row">
+      <div class="status-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+      </div>
+      <div class="status-text">Estamos procesando el pago...</div>
+    </div>
+  </div>
+
+  <div class="box">
+    <button type="button" class="pedido-btn" onclick="toggleDetalle()">
+      <div class="pedido-thumb-wrap">
+        <img id="pedidoThumb" src="logo1.png" alt="Producto">
+      </div>
+      <div>
+        <div class="pedido-title">Tu pedido</div>
+        <span class="pedido-link" id="pedidoCount">0 productos</span>
+      </div>
+    </button>
+  </div>
+
+  <div class="info-block">
+    <div class="info-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+    </div>
+    <div>
+      <div class="info-heading">Detalle de la orden</div>
+      <div class="info-sub">Revisá el e-mail que usaste al comprar para ver todos los detalles de la orden.</div>
+    </div>
+  </div>
+
+  <div class="info-block">
+    <div class="info-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+    </div>
+    <div>
+      <div class="info-heading">Información del pedido</div>
+      <div class="meta-label">E-MAIL</div>
+      <div class="meta-value" id="orderEmail">-</div>
+      <div class="meta-label">DOMICILIO DE FACTURACIÓN</div>
+      <div class="meta-value" id="orderBilling">-</div>
+    </div>
+  </div>
+
+  <a href="index.html" class="btn-volver-nube">Seguir comprando</a>
+</main>
+
+<script>
+  function formatoPrecio(n){
+    return '$' + (Number(n) || 0).toLocaleString('es-AR', {minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+  function parsePrecioAR(str){
+    if (typeof str === 'number') return Number.isFinite(str) ? Math.round(str) : 0;
+    if (typeof str !== 'string') return 0;
+    let limpio = str.replace(/[^0-9.,]/g, '').trim();
+    if (!limpio) return 0;
+    if (limpio.includes(',')) limpio = limpio.replace(/\./g, '').replace(',', '.');
+    else limpio = limpio.replace(/\./g, '');
+    return Math.round(parseFloat(limpio)) || 0;
+  }
+  function escapeHtml(text){
+    return String(text || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  window.toggleDetalle = function(){
+    document.getElementById('summaryToggle').classList.toggle('open');
+    document.getElementById('detailPanel').classList.toggle('open');
+  };
+
+  function cargarDatosOrden(){
+    let orden = null;
+    try { orden = JSON.parse(localStorage.getItem('order_checkout_data')); } catch(e){}
+
+    let autosave = {};
+    try { autosave = JSON.parse(localStorage.getItem('checkout_autosave_fields')) || {}; } catch(e){}
+
+    let carrito = [];
+    try { carrito = JSON.parse(localStorage.getItem('barber_cart_items')) || []; } catch(e){}
+
+    const items = (orden && Array.isArray(orden.productos) && orden.productos.length)
+      ? orden.productos
+      : carrito;
+
+    const subtotal = (orden && orden.totales && orden.totales.subtotal != null)
+      ? Number(orden.totales.subtotal)
+      : items.reduce((acc, p) => acc + parsePrecioAR(p.price) * Math.max(1, Number(p.cantidad) || 1), 0);
+
+    const total = (orden && orden.totales && orden.totales.total != null)
+      ? Number(orden.totales.total)
+      : subtotal;
+
+    const cuotas = (orden && orden.pago && orden.pago.tarjeta) ? Number(orden.pago.tarjeta.cuotas) || 1 : 1;
+    const porCuota = (orden && orden.totales && orden.totales.porCuota) ? Number(orden.totales.porCuota) : total;
+
+    const numOrden = (orden && orden.numeroOrden)
+      ? String(orden.numeroOrden).replace(/^#/, '')
+      : String(Math.floor(100000 + Math.random() * 900000));
+
+    document.getElementById('orderCode').innerText = `Orden: #${numOrden}`;
+    document.getElementById('totalTop').innerText = formatoPrecio(total);
+    document.getElementById('detailSubtotal').innerText = formatoPrecio(subtotal);
+    document.getElementById('detailTotal').innerText = formatoPrecio(total);
+
+    if (cuotas > 1){
+      document.getElementById('detailCuotasRow').style.display = 'flex';
+      document.getElementById('detailCuotas').innerText = `${cuotas}x ${formatoPrecio(porCuota)}`;
+    }
+
+    const totalUnidades = items.reduce((acc, p) => acc + Math.max(1, Number(p.cantidad) || 1), 0);
+    document.getElementById('pedidoCount').innerText = `${totalUnidades} ${totalUnidades === 1 ? 'producto' : 'productos'}`;
+    document.getElementById('pedidoThumb').src = (items[0] && items[0].img) ? items[0].img : 'logo1.png';
+
+    const listEl = document.getElementById('detailItems');
+    if (items.length){
+      listEl.innerHTML = items.map(p => {
+        const cant = Math.max(1, Number(p.cantidad) || 1);
+        const sub = parsePrecioAR(p.price) * cant;
+        return `
+          <div class="item-row">
+            <div class="item-thumb-wrap">
+              <img src="${p.img || 'logo1.png'}" alt="${escapeHtml(p.name || 'Producto')}">
+              <span class="item-badge">${cant}</span>
+            </div>
+            <div class="item-name">${escapeHtml(p.name || 'Producto')}</div>
+            <div class="item-price">${formatoPrecio(sub)}</div>
+          </div>`;
+      }).join('');
+    } else {
+      listEl.innerHTML = `<p style="font-size:12.5px;color:var(--text-secondary);">Sin productos registrados.</p>`;
+    }
+
+    const d = (orden && orden.destinatario) || {};
+    const email = (orden && orden.contacto && orden.contacto.email) || autosave.email || '-';
+    const tel = (orden && orden.contacto && orden.contacto.telefono) || autosave.telefono || '';
+    const calle = d.direccion || autosave.direccion || '';
+    const depto = d.depto || autosave.depto || '';
+    const cp = d.codigoPostal || autosave.codigo_postal || '';
+    const ciudad = d.ciudad || autosave.ciudad || '';
+    const provincia = d.provincia || autosave.provincia || '';
+
+    document.getElementById('orderEmail').innerText = email;
+    const dirLineas = [
+      calle ? `${escapeHtml(calle)}${depto ? ' · ' + escapeHtml(depto) : ''}` : '',
+      tel ? `+54${escapeHtml(tel)}` : '',
+      cp ? escapeHtml(cp) : '',
+      (ciudad || provincia) ? `${escapeHtml(ciudad)}${ciudad && provincia ? ', ' : ''}${escapeHtml(provincia)}` : ''
+    ].filter(Boolean);
+
+    document.getElementById('orderBilling').innerHTML = dirLineas.length ? dirLineas.join('<br>') : '-';
+  }
+
+  cargarDatosOrden();
+</script>
+</body>
+</html>
